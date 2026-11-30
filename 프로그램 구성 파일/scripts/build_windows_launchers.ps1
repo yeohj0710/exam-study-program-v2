@@ -24,7 +24,7 @@ import os
 
 icon_path = Path(os.environ["STUDYFORGE_ICON_PATH"])
 sizes = [16, 20, 24, 32, 40, 48, 64, 128, 256]
-BARS = [((13, 14, 38, 21), 3.5, "#b4aaf6"), ((13, 27, 51, 39), 4, "#ffe08a"), ((13, 45, 32, 51), 3, "#6cc99d")]
+BARS = [((10, 11, 39, 20), 4.5, "#c3bbff"), ((10, 25, 54, 40), 5, "#ffe08a"), ((10, 45, 33, 53), 4, "#6cc99d")]
 
 
 def draw_icon(size):
@@ -32,7 +32,7 @@ def draw_icon(size):
     scale = size * over / 64
     image = Image.new("RGBA", (size * over, size * over), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle((0, 0, size * over - 1, size * over - 1), radius=15 * scale, fill="#1d1a24")
+    draw.rounded_rectangle((0, 0, size * over - 1, size * over - 1), radius=15 * scale, fill="#3a3350")
     for box, radius, color in BARS:
         draw.rounded_rectangle([value * scale for value in box], radius=radius * scale, fill=color)
     return image.resize((size, size), Image.LANCZOS)

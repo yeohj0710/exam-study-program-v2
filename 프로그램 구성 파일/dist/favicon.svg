@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="족보 암기">
-  <rect width="64" height="64" rx="15" fill="#1d1a24"/>
-  <rect x="13" y="14" width="25" height="7" rx="3.5" fill="#b4aaf6"/>
-  <rect x="13" y="27" width="38" height="12" rx="4" fill="#ffe08a"/>
-  <rect x="13" y="45" width="19" height="6" rx="3" fill="#6cc99d"/>
+  <rect width="64" height="64" rx="15" fill="#3a3350"/>
+  <rect x="10" y="11" width="29" height="9" rx="4.5" fill="#c3bbff"/>
+  <rect x="10" y="25" width="44" height="15" rx="5" fill="#ffe08a"/>
+  <rect x="10" y="45" width="23" height="8" rx="4" fill="#6cc99d"/>
 </svg>
