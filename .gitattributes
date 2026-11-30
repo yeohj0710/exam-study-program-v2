@@ -3,3 +3,4 @@
 *.ps1 text eol=crlf
 *.exe binary
 *.ico binary
+**/launcher/_internal/** -text

@@ -1,33 +1,39 @@
 .theme-light {
-  --bg: #f4f4f1;
-  --surface: #fbfbf8;
-  --surface-soft: #ededeb;
-  --surface-strong: #e2e2de;
-  --text: #191c1c;
-  --muted: #727879;
-  --border: #d7d8d3;
-  --shadow: 0 22px 70px rgba(17, 21, 20, 0.12);
-  --accent: #00856f;
-  --accent-soft: #dcefeb;
-  --danger: #b93838;
-  --answer-correct: #1d5fc1;
-  --answer-incorrect: #c33a36;
+  --bg: #faf8f9;
+  --surface: #fffdfb;
+  --surface-soft: #f3eff3;
+  --surface-strong: #e8e2e9;
+  --text: #2a2438;
+  --muted: #6b6178;
+  --border: #e6dee5;
+  --shadow: 0 18px 50px rgb(42 36 56 / 14%);
+  --accent: #6354d0;
+  --accent-soft: #ece8ff;
+  --danger: #b03a62;
+  --answer-correct: #2467b8;
+  --answer-incorrect: #d2473f;
+  --mark-text: #2a2438;
+  --mark-bg: #ffe28a;
+  --cue-line: #3e9a72;
 }
 
 .theme-dark {
-  --bg: #0f1010;
-  --surface: #161818;
-  --surface-soft: #1e2121;
-  --surface-strong: #282c2b;
-  --text: #d7d5cd;
-  --muted: #929996;
-  --border: #323736;
-  --shadow: 0 22px 70px rgba(0, 0, 0, 0.4);
-  --accent: #20c5a7;
-  --accent-soft: #14332e;
-  --danger: #ff7770;
-  --answer-correct: #74aeff;
-  --answer-incorrect: #ff7770;
+  --bg: #000;
+  --surface: #0c0b0e;
+  --surface-soft: #161419;
+  --surface-strong: #221f27;
+  --text: #dcd7e2;
+  --muted: #8f8799;
+  --border: #29262f;
+  --shadow: 0 18px 50px rgb(0 0 0 / 60%);
+  --accent: #b4aaf6;
+  --accent-soft: #1e1a2e;
+  --danger: #ff9db8;
+  --answer-correct: #86c5ff;
+  --answer-incorrect: #ff9a8a;
+  --mark-text: color-mix(in srgb, #ffe08a calc(var(--study-brightness) * 100%), #000);
+  --mark-bg: rgb(255 214 102 / 16%);
+  --cue-line: color-mix(in srgb, #6cc99d calc(var(--study-brightness) * 100%), #000);
 }
 
 #root {
@@ -68,6 +74,16 @@ button:disabled {
   color: var(--text);
   --study-readable-text: var(--text);
   --study-image-filter: none;
+  --study-brightness: 1;
+}
+
+.theme-dark :is(.app-rail, .study-control-rail, .set-panel-shell) {
+  filter: brightness(var(--study-brightness));
+}
+
+.theme-dark .study-main {
+  --muted: color-mix(in srgb, #8f8799 calc(var(--study-brightness) * 100%), #000);
+  --border: color-mix(in srgb, #33303a calc(var(--study-brightness) * 100%), #000);
 }
 
 .final-shell.with-set-panel {
@@ -126,12 +142,6 @@ button:disabled {
   display: none;
 }
 
-.final-shell.with-set-panel .brand-button {
-  background: transparent;
-  color: var(--text);
-  box-shadow: none;
-}
-
 .brand-button,
 .rail-button,
 .rail-fullscreen-hint {
@@ -146,7 +156,7 @@ button:disabled {
   bottom: 18px;
   width: var(--edge-rail-peek);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--muted) 26%, transparent);
+  background: color-mix(in srgb, var(--muted) 18%, transparent);
   pointer-events: none;
 }
 
@@ -170,14 +180,13 @@ button:disabled {
   height: 52px;
   display: grid;
   place-items: center;
-  border-radius: 10px;
-  background: #141617;
-  color: #f5f4ef;
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: 0;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
   user-select: none;
+}
+
+.brand-button img {
+  width: 34px;
+  height: 34px;
+  display: block;
 }
 
 .rail-button {
@@ -222,6 +231,11 @@ button:disabled {
 }
 
 .rail-fullscreen-hint kbd {
+  position: static;
+  min-width: 0;
+  height: auto;
+  border: 0;
+  background: none;
   font: inherit;
   letter-spacing: 0;
 }
@@ -565,9 +579,9 @@ button:disabled {
 .markdown-content .markdown-highlight {
   padding: 0 0.12em;
   border-radius: 4px;
-  background: color-mix(in srgb, var(--danger) 15%, transparent);
-  color: var(--study-readable-text);
-  font-weight: 900;
+  background: var(--mark-bg);
+  color: var(--mark-text);
+  font-weight: 800;
 }
 
 .markdown-content .markdown-source {
@@ -912,12 +926,13 @@ button:disabled {
 }
 
 .answer-section .markdown-content strong {
-  color: var(--danger);
+  text-decoration: underline 2px var(--cue-line);
+  text-underline-offset: 4px;
 }
 
 .answer-section .markdown-content .markdown-highlight {
-  background: color-mix(in srgb, var(--danger) 18%, var(--surface-soft));
-  color: var(--danger);
+  background: var(--mark-bg);
+  color: var(--mark-text);
 }
 
 .answer-section .markdown-content .markdown-answer-bullet > span:first-child {
@@ -934,11 +949,7 @@ button:disabled {
 .answer-section .markdown-answer-label {
   width: fit-content;
   margin: 26px auto 12px;
-  padding: 6px 12px;
-  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--border));
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 11%, var(--surface));
-  color: var(--accent);
+  color: var(--muted);
   font-size: calc(14px * var(--study-text-scale));
   font-weight: 900;
   letter-spacing: 0;
@@ -1112,8 +1123,9 @@ kbd {
 }
 
 .set-panel-header h1 {
-  margin: 0 0 18px;
-  font-size: 23px;
+  margin: 8px 0 18px;
+  font-size: 20px;
+  font-weight: 800;
   letter-spacing: 0;
 }
 
@@ -1153,7 +1165,7 @@ kbd {
 .studyset-item {
   min-height: 46px;
   display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) 28px;
+  grid-template-columns: minmax(0, 1fr) 28px;
   align-items: center;
   gap: 10px;
   width: 100%;
@@ -1166,10 +1178,12 @@ kbd {
 }
 
 .studyset-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 750;
+  padding: 8px 0;
+  line-height: 1.35;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .studyset-item strong {

@@ -57,9 +57,15 @@ def instance_id(root: Path) -> str:
 
 
 def port_is_open(port: int) -> bool:
+    """Windows 는 닫힌 포트에 접속하면 1~2초를 기다린다. 접속하지 않고 묶어 보기만 한다."""
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
-        sock.settimeout(0.2)
-        return sock.connect_ex(("127.0.0.1", port)) == 0
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        try:
+            sock.bind(("127.0.0.1", port))
+        except OSError:
+            return True
+        return False
 
 
 def health_for_port(port: int) -> dict[str, object] | None:
@@ -73,6 +79,8 @@ def health_for_port(port: int) -> dict[str, object] | None:
 def find_existing_server(root: Path) -> int | None:
     expected_id = instance_id(root)
     for port in range(8765, 8786):
+        if not port_is_open(port):
+            continue
         health = health_for_port(port)
         if health and health.get("instance_id") == expected_id:
             return port
@@ -89,13 +97,13 @@ def find_port() -> int:
 def open_when_ready(url: str) -> None:
     if os.environ.get("STUDYFORGE_NO_BROWSER") == "1":
         return
-    for _ in range(240):
+    for _ in range(1200):
         try:
             with urllib.request.urlopen(f"{url}/api/health", timeout=1):
                 webbrowser.open(url)
                 return
         except Exception:
-            time.sleep(0.5)
+            time.sleep(0.1)
     webbrowser.open(url)
 
 
@@ -128,93 +136,6 @@ def run_server(root: Path, port: int, state: dict[str, Any]) -> None:
         write_launch_error()
 
 
-def show_splash_until_ready(url: str, port: int, state: dict[str, Any]) -> None:
-    if os.environ.get("STUDYFORGE_NO_SPLASH") == "1":
-        open_when_ready(url)
-        return
-
-    try:
-        import tkinter as tk
-        from tkinter import ttk
-    except Exception:
-        open_when_ready(url)
-        return
-
-    ready = False
-    started_at = time.monotonic()
-
-    window = tk.Tk()
-    window.title("Exam Study Program")
-    window.geometry("460x210")
-    window.resizable(False, False)
-    window.configure(bg="#f7f7f8")
-    window.attributes("-topmost", True)
-
-    frame = tk.Frame(window, bg="#f7f7f8", padx=28, pady=24)
-    frame.pack(fill="both", expand=True)
-
-    mark = tk.Canvas(frame, width=48, height=48, bg="#f7f7f8", highlightthickness=0)
-    mark.create_rectangle(4, 4, 44, 44, fill="#141617", outline="#141617", width=0)
-    mark.create_text(24, 25, text="ES", fill="#f5f4ef", font=("Segoe UI", 15, "bold"))
-    mark.pack(anchor="w", pady=(0, 12))
-
-    title = tk.Label(
-        frame,
-        text="Exam Study 준비 중",
-        bg="#f7f7f8",
-        fg="#202123",
-        font=("Malgun Gothic", 14, "bold"),
-    )
-    title.pack(anchor="w")
-
-    status = tk.StringVar(value="자료와 서버를 불러오는 중입니다.")
-    status_label = tk.Label(frame, textvariable=status, bg="#f7f7f8", fg="#6b6f76", font=("Malgun Gothic", 10))
-    status_label.pack(anchor="w", pady=(8, 14))
-
-    progress = ttk.Progressbar(frame, mode="indeterminate", length=360)
-    progress.pack(fill="x")
-    progress.start(12)
-
-    cancel = ttk.Button(frame, text="취소", command=lambda: os._exit(0))
-    cancel.pack(anchor="e", pady=(16, 0))
-
-    def center_window() -> None:
-        window.update_idletasks()
-        width = window.winfo_width()
-        height = window.winfo_height()
-        x = (window.winfo_screenwidth() - width) // 2
-        y = (window.winfo_screenheight() - height) // 2
-        window.geometry(f"{width}x{height}+{x}+{y}")
-
-    def poll() -> None:
-        nonlocal ready
-        if state.get("error"):
-            progress.stop()
-            status.set("실행 오류가 발생했습니다. launcher-error.log를 확인해 주세요.")
-            cancel.configure(text="닫기")
-            return
-
-        if health_for_port(port):
-            ready = True
-            progress.stop()
-            status.set("브라우저를 여는 중입니다.")
-            window.after(200, window.destroy)
-            return
-
-        elapsed = int(time.monotonic() - started_at)
-        if elapsed >= 15:
-            status.set("처음 실행은 준비 시간이 조금 걸릴 수 있습니다.")
-        window.after(500, poll)
-
-    window.protocol("WM_DELETE_WINDOW", lambda: os._exit(0))
-    center_window()
-    window.after(100, poll)
-    window.mainloop()
-
-    if ready:
-        open_url(url)
-
-
 def main() -> None:
     ensure_stdio()
     root = app_root()
@@ -233,7 +154,7 @@ def main() -> None:
 
     server_thread = threading.Thread(target=run_server, args=(root, port, state), daemon=False)
     server_thread.start()
-    show_splash_until_ready(url, port, state)
+    open_when_ready(url)
     server_thread.join()
 
 

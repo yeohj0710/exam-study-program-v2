@@ -6,7 +6,7 @@ Exam Study is a local-first Windows study-card app for non-developers.
 
 Primary user flow:
 - User double-clicks `시험 자료 암기 프로그램.exe` in the repo root.
-- A splash/loading window appears immediately.
+- No loading window: the launcher starts the local server (about 1 second) and opens the browser.
 - The app opens a local browser UI backed by a local API at `127.0.0.1`.
 - Users study generated cards from PDFs and legacy image decks.
 
@@ -36,7 +36,7 @@ Root should stay simple for non-developers:
 Important implementation paths:
 - `프로그램 구성 파일\src\`: React frontend.
 - `프로그램 구성 파일\backend\studyforge\`: Python backend/import logic.
-- `프로그램 구성 파일\launcher\Exam StudyBootstrap.cs`: instant splash/bootstrap exe source.
+- `프로그램 구성 파일\launcher\StudyForgeBootstrap.cs`: bootstrap exe source (no window, dialog only on failure).
 - `프로그램 구성 파일\launcher\studyforge_launcher.py`: packaged backend launcher.
 - `프로그램 구성 파일\scripts\build_frontend.ps1`: frontend build.
 - `프로그램 구성 파일\scripts\build_windows_launchers.ps1`: exe/icon rebuild.

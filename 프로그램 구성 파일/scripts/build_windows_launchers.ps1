@@ -19,42 +19,27 @@ if (-not (Test-Path -LiteralPath $Csc)) {
 
 $IconGenerator = @'
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 import os
 
 icon_path = Path(os.environ["STUDYFORGE_ICON_PATH"])
-sizes = [16, 24, 32, 48, 64, 128, 256]
+sizes = [16, 20, 24, 32, 40, 48, 64, 128, 256]
+BARS = [((13, 14, 38, 21), 3.5, "#b4aaf6"), ((13, 27, 51, 39), 4, "#ffe08a"), ((13, 45, 32, 51), 3, "#6cc99d")]
 
-def font(size):
-    candidates = [
-        r"C:\Windows\Fonts\seguisb.ttf",
-        r"C:\Windows\Fonts\segoeuib.ttf",
-        r"C:\Windows\Fonts\arialbd.ttf",
-    ]
-    for candidate in candidates:
-        if Path(candidate).exists():
-            return ImageFont.truetype(candidate, size)
-    return ImageFont.load_default()
 
-images = []
-for size in sizes:
-    scale = size / 64
-    image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+def draw_icon(size):
+    over = 8
+    scale = size * over / 64
+    image = Image.new("RGBA", (size * over, size * over), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle((0, 0, size - 1, size - 1), radius=max(2, round(12 * scale)), fill=(20, 22, 23, 255))
-    if size <= 24:
-        text = "E"
-        text_font = font(max(12, round(34 * scale)))
-        box = draw.textbbox((0, 0), text, font=text_font)
-        draw.text(((size - (box[2] - box[0])) / 2, (size - (box[3] - box[1])) / 2 - box[1]), text, fill=(245, 244, 239, 255), font=text_font)
-    else:
-        text = "ES"
-        text_font = font(max(20, round(31 * scale)))
-        box = draw.textbbox((0, 0), text, font=text_font)
-        draw.text(((size - (box[2] - box[0])) / 2, (size - (box[3] - box[1])) / 2 - box[1]), text, fill=(245, 244, 239, 255), font=text_font)
-    images.append(image)
+    draw.rounded_rectangle((0, 0, size * over - 1, size * over - 1), radius=15 * scale, fill="#1d1a24")
+    for box, radius, color in BARS:
+        draw.rounded_rectangle([value * scale for value in box], radius=radius * scale, fill=color)
+    return image.resize((size, size), Image.LANCZOS)
 
-images[-1].save(icon_path, sizes=[(s, s) for s in sizes])
+
+images = [draw_icon(size) for size in sizes]
+images[-1].save(icon_path, sizes=[(s, s) for s in sizes], append_images=images[:-1])
 '@
 
 $env:STUDYFORGE_ICON_PATH = $IconPath
@@ -89,7 +74,7 @@ if (Test-Path -LiteralPath $PyInstaller) {
     & $PyInstaller `
         --clean `
         --noconfirm `
-        --onefile `
+        --onedir `
         --noconsole `
         --name "ExamStudyCore" `
         --distpath $CoreBuildDistDir `
@@ -99,6 +84,7 @@ if (Test-Path -LiteralPath $PyInstaller) {
         --icon $IconPath `
         --collect-submodules "reportlab" `
         --collect-data "reportlab" `
+        --exclude-module tkinter `
         --exclude-module pytest `
         --exclude-module pandas `
         --exclude-module matplotlib `
@@ -109,10 +95,15 @@ if (Test-Path -LiteralPath $PyInstaller) {
         throw "PyInstaller failed"
     }
 
-    $BuiltCoreExe = Join-Path $CoreBuildDistDir "ExamStudyCore.exe"
+    $BuiltCoreExe = Join-Path $CoreBuildDistDir "ExamStudyCore\ExamStudyCore.exe"
     if (-not (Test-Path -LiteralPath $BuiltCoreExe)) {
         throw "Built core executable not found: $BuiltCoreExe"
     }
+    $InternalDir = Join-Path $LauncherDir "_internal"
+    if (Test-Path -LiteralPath $InternalDir) {
+        Remove-Item -LiteralPath $InternalDir -Recurse -Force
+    }
+    Copy-Item -LiteralPath (Join-Path $CoreBuildDistDir "ExamStudyCore\_internal") -Destination $InternalDir -Recurse
     Copy-Item -LiteralPath $BuiltCoreExe -Destination $CoreExe -Force
 }
 elseif (Test-Path -LiteralPath $LegacyCoreExe) {

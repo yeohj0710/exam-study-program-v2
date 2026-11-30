@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Exam Study">
-  <rect width="64" height="64" rx="12" fill="#141617"/>
-  <text x="32" y="39" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="800" fill="#f5f4ef">ES</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="족보 암기">
+  <rect width="64" height="64" rx="15" fill="#1d1a24"/>
+  <rect x="13" y="14" width="25" height="7" rx="3.5" fill="#b4aaf6"/>
+  <rect x="13" y="27" width="38" height="12" rx="4" fill="#ffe08a"/>
+  <rect x="13" y="45" width="19" height="6" rx="3" fill="#6cc99d"/>
 </svg>

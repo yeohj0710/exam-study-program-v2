@@ -18,7 +18,8 @@ def test_windows_launcher_builds_core_in_temp_dist_before_replacing_existing_exe
 
     assert "$CoreBuildDistDir" in script
     assert "--distpath $CoreBuildDistDir" in script
-    assert "$BuiltCoreExe = Join-Path $CoreBuildDistDir \"ExamStudyCore.exe\"" in script
+    assert "$BuiltCoreExe = Join-Path $CoreBuildDistDir \"ExamStudyCore\\ExamStudyCore.exe\"" in script
+    assert "--onedir" in script
     assert "Copy-Item -LiteralPath $BuiltCoreExe -Destination $CoreExe -Force" in script
     assert "Remove-Item -LiteralPath $CoreExe -Force" not in script
 
@@ -26,6 +27,14 @@ def test_windows_launcher_builds_core_in_temp_dist_before_replacing_existing_exe
 def test_bootstrap_waits_for_core_exe_during_distribution_update():
     source = BOOTSTRAP_SOURCE.read_text(encoding="utf-8")
 
-    assert "await WaitForFileAsync(coreExe" in source
-    assert "\\uc2e4\\ud589 \\ud30c\\uc77c\\uc744 \\uc900\\ube44\\ud558\\uace0 \\uc788\\uc2b5\\ub2c8\\ub2e4." in source
-    assert "File.Exists(coreExe)" in source
+    assert "while (!File.Exists(coreExe) && DateTime.UtcNow < fileDeadline)" in source
+
+
+def test_bootstrap_opens_without_loading_window_or_closed_port_waits():
+    source = BOOTSTRAP_SOURCE.read_text(encoding="utf-8")
+    launcher = (BOOTSTRAP_SOURCE.parent / "studyforge_launcher.py").read_text(encoding="utf-8")
+
+    assert "SplashForm" not in source
+    assert "GetActiveTcpListeners" in source
+    assert "connect_ex" not in launcher
+    assert "tkinter" not in launcher

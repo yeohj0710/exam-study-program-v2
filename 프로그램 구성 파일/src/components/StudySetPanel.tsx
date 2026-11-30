@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Ellipsis, FileText, Pencil, Search } from 'lucide-react'
+import { Ellipsis, Pencil, Search } from 'lucide-react'
 import type { StudySet } from '../types'
 
 function StudySetRow({ studyset, selected, onSelect, onRename }: {
@@ -56,7 +56,6 @@ function StudySetRow({ studyset, selected, onSelect, onRename }: {
     <div className="studyset-row" ref={row}>
       {editing ? (
         <div className="studyset-item studyset-editing">
-          <FileText size={16} />
           <input
             aria-label="문제 데이터 이름"
             aria-invalid={!!error}
@@ -90,7 +89,6 @@ function StudySetRow({ studyset, selected, onSelect, onRename }: {
             onClick={() => onSelect(studyset.id)}
             aria-current={selected ? 'true' : undefined}
           >
-            <FileText size={16} />
             <span className="studyset-title" title={studyset.title}>{studyset.title}</span>
             <strong>{studyset.question_count ?? '...'}</strong>
           </button>
@@ -158,7 +156,7 @@ export function StudySetPanel({
   return (
     <aside className="set-panel">
       <div className="set-panel-header">
-        <h1>Exam Study</h1>
+        <h1>족보 암기</h1>
       </div>
 
       <label className="search-box">

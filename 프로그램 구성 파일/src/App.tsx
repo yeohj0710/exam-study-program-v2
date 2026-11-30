@@ -770,8 +770,8 @@ function App() {
       onSidePanelResizeStart={beginSidePanelResize}
       rail={
         <aside className="app-rail" aria-label="주 메뉴">
-          <div className="brand-button" aria-label="Exam Study">
-            ES
+          <div className="brand-button" aria-label="족보 암기">
+            <img src="/favicon.svg" alt="" />
           </div>
           <button
             type="button"

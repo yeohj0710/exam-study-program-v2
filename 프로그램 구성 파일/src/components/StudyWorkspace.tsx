@@ -42,7 +42,6 @@ export function StudyWorkspace({
     .join(' ')
   const readableText = themeMode === 'dark' ? Math.max(112, Math.round(222 - glareLevel * 90)) : 25
   const imageBrightness = Math.max(0.25, 1 - glareLevel * 0.62)
-  const imageContrast = Math.max(0.62, 1 - glareLevel * 0.22)
   const imageSaturate = Math.max(0.58, 1 - glareLevel * 0.22)
 
   return (
@@ -55,9 +54,10 @@ export function StudyWorkspace({
           '--study-text-scale': textScale,
           '--study-readable-text':
             themeMode === 'dark' ? `rgb(${readableText}, ${readableText}, ${readableText})` : 'var(--text)',
+          '--study-brightness': themeMode === 'dark' ? imageBrightness : 1,
           '--study-image-filter':
             themeMode === 'dark'
-              ? `invert(1) hue-rotate(180deg) brightness(${imageBrightness}) contrast(${imageContrast}) saturate(${imageSaturate})`
+              ? `invert(1) hue-rotate(180deg) brightness(${imageBrightness}) saturate(${imageSaturate})`
               : 'none',
         } as CSSProperties
       }
