@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { isChoiceStart, readChoiceBlocks } from '../studyChoices'
+import { imageSize, imageUrl, rememberImageSize } from '../studyImages'
 
 const CHOICE_PREFIX_RE = /^(?:[\u2460-\u2473\u3251-\u325F]\s*[.)．、,:：]?|\(?\d{1,2}\)?\s*(?:번|[.)．、,:：])|\d{1,2}\s+)\s*/
 const ANSWER_PREFIX_RE = /^(?:[\u2460-\u2473\u3251-\u325F]\s*[.)．、,:：]?|\(?\d{1,2}\)?\s*(?:번|[.)．、,:：]))\s*/
@@ -7,12 +8,6 @@ const ANSWER_CALLOUT_RE = /^\[(정답|해설|핵심|근거|오답정리)\]\s*(.*
 const maxImageLoadRetries = 2
 const retryDelayMs = 650
 const ANSWER_BULLET_RE = /^(?:\u00b7|\u2022)\s+(.*)$/
-
-function imageUrl(path: string) {
-  if (/^[a-zA-Z]:\\/.test(path)) return `/api/external-asset?path=${encodeURIComponent(path)}`
-  if (path.startsWith('assets/')) return `/${path.split('/').map(encodeURIComponent).join('/')}`
-  return path
-}
 
 function stripChoicePrefix(text: string) {
   return text.replace(CHOICE_PREFIX_RE, '').trimStart()
@@ -102,6 +97,8 @@ function MarkdownImage({ alt, path }: { alt: string; path: string }) {
   const src = imageUrl(path)
   const retrySrc = retryToken ? `${src}${src.includes('?') ? '&' : '?'}retry=${retryToken}` : src
   const title = alt || path
+  const [, setLoadedSrc] = useState('')
+  const size = imageSize(src)
 
   useEffect(() => {
     if (!retryRequest) return undefined
@@ -142,9 +139,18 @@ function MarkdownImage({ alt, path }: { alt: string; path: string }) {
       <img
         src={retrySrc}
         alt={alt}
-        loading="lazy"
+        decoding="sync"
+        width={size?.width}
+        height={size?.height}
+        style={
+          {
+            '--study-image-width': size ? `${size.width / 2}px` : '0px',
+            visibility: size ? undefined : 'hidden',
+          } as CSSProperties
+        }
         onLoad={({ currentTarget: image }) => {
-          image.style.setProperty('--study-image-width', `${image.naturalWidth / 2}px`)
+          rememberImageSize(src, image)
+          setLoadedSrc(src)
         }}
         onError={handleImageError}
       />

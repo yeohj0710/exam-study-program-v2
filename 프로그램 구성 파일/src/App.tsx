@@ -41,6 +41,7 @@ import { StudyWorkspace } from './components/StudyWorkspace'
 import { ValidationPanel } from './components/ValidationPanel'
 import { renameStoredStudyOrder, useStudySession } from './hooks/useStudySession'
 import type { QuestionProgress, StudySet, StudySetPayload, ThemeMode, ValidationReport } from './types'
+import { preloadQuestionImages } from './studyImages'
 
 const sessionKey = 'exam-study.session.v1'
 const defaultTextScale = 0.9
@@ -186,6 +187,10 @@ function App() {
   const currentQuestionId = session.currentQuestion?.id ?? ''
   const dirty = markdownDraft !== savedMarkdown
   const showSidePanel = showEditor || showInfo
+
+  useEffect(() => {
+    if (payload) preloadQuestionImages(payload.questions)
+  }, [payload])
 
   useEffect(() => {
     selectedStudySetIdRef.current = selectedStudySetId

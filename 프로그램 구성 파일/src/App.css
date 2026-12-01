@@ -822,6 +822,7 @@ button:disabled {
 }
 
 .study-prompt .markdown-choice.image-choice {
+  margin-block: 2px;
   border: 0;
   background: transparent;
 }
